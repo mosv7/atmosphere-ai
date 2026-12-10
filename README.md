@@ -47,7 +47,13 @@ The startup script uses a separate PostgreSQL cluster inside `.runtime` on port 
 
 ## Product
 
-![Actual Atmosphere AI browser screenshot](docs/screenshots/overview-dark.png)
+An environmental science instructor can use Cairo to teach a complete forecasting exercise. Students follow the recent PM2.5 trend, inspect the next 72 hourly predictions, then check how the model performed against simple baselines.
+
+![Overview with a city map and the selected São Paulo estimate](docs/screenshots/Screenshot%202026-11-23%20141529.png)
+
+![Forecast studio showing the selected city's predicted peak, average and hourly trend](docs/screenshots/Screenshot%202026-11-23%20141757.png)
+
+For the final demonstration, follow the [five-minute walkthrough and user guide](docs/USER_GUIDE.md). The [market readiness brief](docs/MARKET_READINESS.md) covers the proposed customer, competing tools, pilot economics and limitations.
 
 - Worldwide city search with country/region/timezone disambiguation.
 - Global overview and interactive MapLibre location explorer.
@@ -65,7 +71,7 @@ Collected **70,032 hourly air-quality records** and 70,032 weather records acros
 
 Compared persistence and seasonal-naive baselines with trained Ridge, Random Forest, LightGBM and XGBoost. **LightGBM** won validation selection. Known-city future-period test MAE: **8.5785 µg/m³**; RMSE: **14.3597 µg/m³**. Unseen Nairobi MAE: **4.0520 µg/m³**; RMSE: **5.0094 µg/m³**. Raw MAEs across cities with different concentration distributions are not directly comparable evidence of generalization.
 
-The saved artifact is `backend/artifacts/cams-direct-20261015T174956Z-e65398d9/model.joblib` in the native build workspace. Artifacts and data are ignored by Git; a clean clone must collect and train. Compact actual evaluation evidence is committed in [ML_EVALUATION.json](docs/ML_EVALUATION.json).
+The [executed assessment notebook](deliverables/ml-evaluation/Atmosphere-AI-ML-Assessment-EN.ipynb) includes a frozen CSV extract, split checks, baselines, error analysis and a historical Cairo example. Its input is committed [alongside the notebook](deliverables/ml-evaluation/CAMS-Database-Extract.csv). The runtime database and trained artifact are local to each deployment. A clean deployment must collect and train to enable live forecasts. The original run is summarized in [ML_EVALUATION.json](docs/ML_EVALUATION.json).
 
 This is a retrospective CAMS archive evaluation. Original historical publication times/revisions are unavailable, so results do not establish operational issue-time performance. Features use only pollution available at/before their origin plus calendar/geography; no future observed weather. The known-city temporal split is purged by 72 hours and Nairobi is excluded from fitting/selection. Forecast coverage initially includes the seven training cities. No calibrated intervals or official AQI are claimed. See [methodology](docs/ML_METHODOLOGY.md) and [limits](docs/LIMITATIONS.md).
 
@@ -85,7 +91,7 @@ cd ..
 docker compose config --quiet
 ```
 
-[Implementation status](docs/IMPLEMENTATION_STATUS.md) records executed checks, browser evidence and any incomplete items. CI configuration is provided; it has not been represented as a remotely executed green run.
+[Implementation status](docs/IMPLEMENTATION_STATUS.md) records executed checks, browser evidence and remaining items. [GitHub Actions](https://github.com/mosv7/atmosphere-ai/actions) shows the verification result for each pushed revision.
 
 For live browser journeys, first start the backend/frontend, collect data and train a model, then run `npm run test:e2e` from `frontend`. Playwright defaults to installed Microsoft Edge; set `E2E_BROWSER_CHANNEL=chromium` if using an installed Playwright Chromium instead. `E2E_BASE_URL` selects a different server. These tests intentionally require a genuine trained model and real source access.
 

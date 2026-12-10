@@ -1,6 +1,19 @@
 # Implementation status
 
-Verified October 15, 2026. Build branch: `codex/build-atmosphere-ai`.
+Delivery branch: `codex/build-atmosphere-ai`.
+
+## Final assessment rehearsal, December 11, 2026
+
+| Requirement | Evidence and status |
+| --- | --- |
+| UI and live demo | Seven Playwright journeys passed in Chrome against the running local app. They exercised a real Cairo forecast and refresh, London search, all analysis screens, theme persistence and 390 px navigation, source-error retry, Nairobi's coverage message and the historical map. [User guide and five-minute demo](USER_GUIDE.md) |
+| Backend and setup | The same-origin health route reported a connected database. Cairo returned 72 hourly predictions. A one-character search returned HTTP 422 and Nairobi forecasting returned 409. All 25 backend and 14 frontend unit tests passed. Alembic found no pending schema changes and Docker Compose configuration validated. This rehearsal used native Windows services. |
+| Public deployment | A publicly reachable app URL is still pending. The local walkthrough requires the presenter’s computer. [Deployment guide](DEPLOYMENT.md) |
+| Market readiness | The first proposed customer is a university instructor. The brief compares three alternatives and sets out a pilot, its costs and the limits of the scientific evidence. [Market readiness](MARKET_READINESS.md) |
+| Documentation and team history | The README links installation, screenshots, the user guide, architecture and API reference. At rehearsal, reachable Git history showed one author. Regular individual contributions from all team members are still unverified. |
+| Machine learning | Nine executed notebook cells have saved execution counts and no recorded errors. Recomputing the original saved predictions reproduced LightGBM's known-city test MAE of 8.58 µg/m³. The evaluation announcement refers to additional feedback without listing the requested changes. Its text is needed to check those changes individually. [Executed assessment](../deliverables/ml-evaluation/Atmosphere-AI-ML-Assessment-EN.ipynb) |
+
+The original implementation checks below were recorded on October 15, 2026.
 
 ## Delivery checklist
 
@@ -89,7 +102,7 @@ Regression tests cover the state/inference defects; scoped independent re-review
 
 ## Practical limits
 
-See `docs/LIMITATIONS.md` and the feature follow-ups below. Public internet hosting was not performed. The private GitHub repository is https://github.com/mosv7/atmosphere-ai; the delivery branch is `codex/build-atmosphere-ai`. GitHub Actions reports verification for each pushed commit; consult its run status rather than assuming a passing remote run from the local results above. External provider/tiles availability, commercial API licensing, uncertainty calibration, broader geographic evaluation, and multi-worker operational hardening remain explicit deployment/scientific limitations.
+See [known limitations](LIMITATIONS.md) and the feature follow-ups below. Public internet hosting was not performed. The delivery branch is `codex/build-atmosphere-ai`. External provider and tile availability, commercial API licensing, uncertainty calibration, broader geographic evaluation and multi-worker operation remain open. [GitHub repository](https://github.com/mosv7/atmosphere-ai) · [CI runs](https://github.com/mosv7/atmosphere-ai/actions)
 
 ## Remaining features and follow-ups
 

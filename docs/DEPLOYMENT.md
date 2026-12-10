@@ -31,6 +31,14 @@ docker compose -p atmosphere-verify up --build -d
 
 Each Compose project receives distinct database and artifact volumes. Native development artifacts remain under `backend/artifacts`; they are independent of container volumes.
 
+## Serve the demo from a team host
+
+Use a persistent Linux host with Docker Compose and a team-controlled DNS name. Point that name at the host. Before the first database startup, set `POSTGRES_PASSWORD` in the host's private environment to a strong URL-safe random value. Compose also uses this value in its database connection URL.
+
+Start the Compose stack and complete collection and training as above. Keep the same Compose project name and volumes across restarts. Configure the host's HTTPS reverse proxy to forward the application's domain to `127.0.0.1:3000`. This includes `/api/*`, which Next.js proxies internally. Keep the database and backend ports on loopback.
+
+From a different network, open the HTTPS URL, check `/api/health`, generate a forecast for Cairo and confirm the 72-hour table. Restart the stack with its existing volumes, check the active model version and repeat the forecast. Share the URL with evaluators after those checks. [Presenter walkthrough](USER_GUIDE.md)
+
 ## Native Windows development
 
 Verified environment: Python 3.13.6, Node 24.13.1, PostgreSQL 18.2. Python 3.12+ is the application floor; the provided lock was executed on 3.13. Use Node 24 for the supplied Next.js version. PostgreSQL binaries need not be on PATH when using the script.
