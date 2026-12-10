@@ -11,7 +11,7 @@
 - Source values update on provider schedules (global CAMS roughly every 12 hours, European forecasts roughly daily). Hourly output is not a claim of hourly model regeneration. Provider failures and missing records are shown explicitly.
 - The public free Open-Meteo API is for non-commercial evaluation. Commercial hosting requires the appropriate provider plan/configuration and review of licensing/attribution terms.
 - Map tiles require access to their external provider. Geographic markers represent queried locations only. There is no continuous inferred global pollution heatmap.
-- Artifacts and datasets are intentionally ignored by Git. They persist locally/on mounted storage and can be rebuilt with documented commands. Back up both database and versioned artifact directory together.
+- New training outputs and live observations persist locally or on mounted storage. Back up the database and versioned artifact directory together. The repository also includes a frozen evaluation extract and the specific model packaged with the Render demo.
 - Training reproducibility depends on the saved source data and dependency versions. Future archive downloads can change if the upstream revises estimates.
 - The automated backend tests currently report an upstream Starlette/httpx TestClient deprecation. Passing tests do not eliminate future dependency-upgrade work. ML timestamp arithmetic was updated and its tests pass with deprecation warnings treated as errors.
 - The production frontend dependency audit is clean at verification. Five high-severity advisories remain in the development-only ESLint dependency chain; they are recorded rather than represented as an all-dependency clean audit.

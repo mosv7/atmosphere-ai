@@ -1,5 +1,13 @@
 # Setup and deployment
 
+## Free assessment demo on Render
+
+Open [Deploy to Render](https://render.com/deploy?repo=https://github.com/mosv7/atmosphere-ai) while signed in to the team workspace. Review the Blueprint's two resources: the web service and PostgreSQL database both use the Free plan in Frankfurt. Render supplies the database URL through a private environment variable.
+
+The root Dockerfile builds the Next.js frontend and runs FastAPI on loopback in the same service. The demo image contains the evaluated LightGBM artifact. The build verifies its SHA-256 and startup registers that exact version in PostgreSQL. Restarting the web service restores the model from the image. Historical rows for the live app accumulate from real source requests and scheduled ingestion.
+
+Once Render reports a successful deploy, open the assigned HTTPS domain. Check `/api/health`, then select Cairo in **Forecast studio** and choose **Refresh forecast**. The page should show an issue timestamp, a model version and 72 hourly predictions. The first request after 15 minutes of inactivity can be slow while the service wakes. Render's free PostgreSQL database expires after 30 days. Schedule the assessment within its lifetime and export data before expiry if needed. [Free instance limits](https://render.com/docs/free)
+
 ## Docker Compose
 
 Requires Docker Desktop with its Linux engine running (or a Linux Docker engine), Compose, and internet access to the source/tiles/package registries. Ports 3000, 8000 and 5433 must be free.
@@ -18,7 +26,7 @@ Open http://localhost:3000 and API documentation http://localhost:8000/docs. The
 
 Compose starts PostgreSQL, applies Alembic migrations in the backend, waits for database/API readiness, and starts the frontend. The image uses a locked Python dependency set and npm's lockfile. Frontend rewrites are compiled with `BACKEND_URL=http://backend:8000`; if you change this topology, rebuild the frontend image. Browser requests remain same-origin.
 
-Database, model artifacts and collected files use named volumes. This preserves the image's non-root directory permissions on a fresh Linux installation. Keep all volumes with database backups. To export a container's artifacts, use `docker compose cp backend:/app/artifacts ./exported-artifacts`. Never remove volumes as a routine restart. `docker compose stop` preserves all data. A clean clone has no pretrained model; run the commands above instead of expecting fabricated forecasts.
+Database, model artifacts and collected files use named volumes. This preserves the image's non-root directory permissions on a fresh Linux installation. Keep all volumes with database backups. To export a container's artifacts, use `docker compose cp backend:/app/artifacts ./exported-artifacts`. Never remove volumes as a routine restart. `docker compose stop` preserves all data. A fresh Compose project starts with empty volumes. Run the collection and training commands above to populate them.
 
 To use different host ports, set `POSTGRES_PORT`, `BACKEND_PORT` and `FRONTEND_PORT` before Compose. Example (PowerShell):
 

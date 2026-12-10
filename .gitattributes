@@ -1,0 +1,2 @@
+infrastructure/render/start.sh text eol=lf
+infrastructure/render/model.joblib binary
