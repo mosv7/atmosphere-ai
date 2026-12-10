@@ -1,6 +1,6 @@
 # Atmosphere AI user guide and final demo
 
-Start the application using the [setup instructions](../README.md#run). For a local presentation open [the dashboard](http://127.0.0.1:3000). The evaluator needs the hosted frontend address to open the app from a different computer.
+Open the [live Railway dashboard](https://atmosphere-web-production-0d640aae.up.railway.app/). To run it locally, follow the [setup instructions](../README.md#run) and open [the local dashboard](http://127.0.0.1:3000).
 
 ## A five-minute demonstration
 

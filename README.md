@@ -2,6 +2,8 @@
 
 Global air-quality intelligence and 72-hour PM2.5 forecasting. A Next.js interface, FastAPI service, PostgreSQL data store and reproducible classical machine-learning pipeline built around real Open-Meteo / CAMS data.
 
+[Open the live demo](https://atmosphere-web-production-0d640aae.up.railway.app/) · [Open Forecast studio](https://atmosphere-web-production-0d640aae.up.railway.app/forecast)
+
 Environmental values are **model-derived estimates, not station measurements**. Atmosphere AI forecasts come from our own trained estimator. No synthetic environmental fallback is used.
 
 ## Run

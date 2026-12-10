@@ -8,7 +8,7 @@ Delivery branch: `codex/build-atmosphere-ai`.
 | --- | --- |
 | UI and live demo | Seven Playwright journeys passed in Chrome against the running local app. They exercised a real Cairo forecast and refresh, London search, all analysis screens, theme persistence and 390 px navigation, source-error retry, Nairobi's coverage message and the historical map. [User guide and five-minute demo](USER_GUIDE.md) |
 | Backend and setup | The same-origin health route reported a connected database. Cairo returned 72 hourly predictions. A one-character search returned HTTP 422 and Nairobi forecasting returned 409. All 25 backend and 14 frontend unit tests passed. Alembic found no pending schema changes and Docker Compose configuration validated. This rehearsal used native Windows services. |
-| Public deployment | A publicly reachable app URL is still pending. The local walkthrough requires the presenter’s computer. [Deployment guide](DEPLOYMENT.md) |
+| Public deployment | The Railway demo runs the web app and API with PostgreSQL. On December 11, the public health endpoint reported a connected database and the Chrome browser test generated 72 hourly Cairo predictions with **Refresh forecast**. Background scheduling is disabled for this deployment. Forecast requests refresh inputs on demand. [Live demo](https://atmosphere-web-production-0d640aae.up.railway.app/) |
 | Market readiness | The first proposed customer is a university instructor. The brief compares three alternatives and sets out a pilot, its costs and the limits of the scientific evidence. [Market readiness](MARKET_READINESS.md) |
 | Documentation and team history | The README links installation, screenshots, the user guide, architecture and API reference. At rehearsal, reachable Git history showed one author. Regular individual contributions from all team members are still unverified. |
 | Machine learning | Nine executed notebook cells have saved execution counts and no recorded errors. Recomputing the original saved predictions reproduced LightGBM's known-city test MAE of 8.58 µg/m³. The evaluation announcement refers to additional feedback without listing the requested changes. Its text is needed to check those changes individually. [Executed assessment](../deliverables/ml-evaluation/Atmosphere-AI-ML-Assessment-EN.ipynb) |
@@ -102,7 +102,7 @@ Regression tests cover the state/inference defects; scoped independent re-review
 
 ## Practical limits
 
-See [known limitations](LIMITATIONS.md) and the feature follow-ups below. Public internet hosting was not performed. The delivery branch is `codex/build-atmosphere-ai`. External provider and tile availability, commercial API licensing, uncertainty calibration, broader geographic evaluation and multi-worker operation remain open. [GitHub repository](https://github.com/mosv7/atmosphere-ai) · [CI runs](https://github.com/mosv7/atmosphere-ai/actions)
+See [known limitations](LIMITATIONS.md) and the feature follow-ups below. The delivery branch is `codex/build-atmosphere-ai`. External provider and tile availability, commercial API licensing, uncertainty calibration, broader geographic evaluation and multi-worker operation remain open. [GitHub repository](https://github.com/mosv7/atmosphere-ai) · [CI runs](https://github.com/mosv7/atmosphere-ai/actions)
 
 ## Remaining features and follow-ups
 
@@ -114,7 +114,7 @@ The eight screens and core PM2.5 forecasting flow are implemented, but this is n
 - **Weather data exploration:** current weather is shown on City intelligence, but Data explorer does not yet expose weather-variable inventories, weather sample records or weather missingness alongside pollution data.
 - **Explainability:** global permutation importance is implemented; SHAP and individual prediction explanations are not. SHAP was conditional in the brief.
 - **Forecast inputs:** weather-informed forecasting is not implemented. The pollution/calendar/geography model is an explicitly permitted initial approach; adding weather requires a valid historical availability strategy.
-- **Public deployment and operation:** no hosted public application, shared multi-worker rate limiting/scheduler coordination, or production monitoring has been deployed. Docker and local startup are implemented.
+- **Operation:** the public demo uses one API worker. Shared rate limiting, multi-worker scheduler coordination and production monitoring remain open.
 - **Evaluation limits:** retrospective archive tests do not establish original issue-time data availability. Station-based validation and prospective operational evaluation remain future work.
 
 Pre-upload verification was rerun successfully: 25 backend/ML tests, 14 frontend tests, frontend lint and TypeScript checks. Model artifacts and datasets remain outside Git; a clean clone must run the documented collection and training commands.
