@@ -6,18 +6,28 @@ import {
   formatValue,
   localTime,
   pollutants,
+  type City,
   type Coverage,
 } from "@/lib/api";
 import { useEnvironment, useCities } from "@/components/providers";
 import { PageTitle, Panel, useHistory } from "@/components/environment-panels";
 import { QueryState } from "@/components/query-state";
 import { DataTable } from "@/components/data-table";
+
+function cityLabel(city: City) {
+  return [city.name, city.administrative_region, city.country]
+    .filter(Boolean)
+    .join(", ");
+}
+
 export function DataExplorer() {
   const { city, selectCity } = useEnvironment();
   const cities = useCities();
   const [days, setDays] = useState(7);
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
+  const invalidRange = Boolean(start && end && end < start);
+  const rangeErrorId = invalidRange ? "record-date-range-error" : undefined;
   const coverage = useQuery({
     queryKey: ["coverage"],
     queryFn: ({ signal }) => api<Coverage>("data/coverage", signal),
@@ -47,7 +57,7 @@ export function DataExplorer() {
         >
           {(cities.data?.cities ?? [city]).map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name}, {c.country}
+              {cityLabel(c)}
             </option>
           ))}
         </select>
@@ -107,7 +117,7 @@ export function DataExplorer() {
                 "Missing PM2.5",
               ]}
               rows={(coverage.data?.cities ?? []).map((c) => [
-                c.city.name,
+                cityLabel(c.city),
                 formatValue(c.records, 0),
                 localTime(c.start, c.city.timezone, true),
                 localTime(c.end, c.city.timezone, true),
@@ -119,7 +129,7 @@ export function DataExplorer() {
       </Panel>
       <Panel
         title="Collected records"
-        subtitle={`${city.name} · all pollutant concentrations in µg/m³`}
+        subtitle={`${cityLabel(city)} · all pollutant concentrations in µg/m³`}
         action={
           <div className="inline-controls">
             <label>
@@ -127,6 +137,9 @@ export function DataExplorer() {
               <input
                 type="date"
                 aria-label="Filter records from date UTC"
+                max={end || undefined}
+                aria-invalid={invalidRange}
+                aria-describedby={rangeErrorId}
                 value={start}
                 onChange={(e) => setStart(e.target.value)}
               />
@@ -136,6 +149,9 @@ export function DataExplorer() {
               <input
                 type="date"
                 aria-label="Filter records to date UTC"
+                min={start || undefined}
+                aria-invalid={invalidRange}
+                aria-describedby={rangeErrorId}
                 value={end}
                 onChange={(e) => setEnd(e.target.value)}
               />
@@ -143,7 +159,11 @@ export function DataExplorer() {
           </div>
         }
       >
-        {history.isPending || history.error ? (
+        {invalidRange ? (
+          <p className="notice" role="alert" id={rangeErrorId}>
+            End date must be on or after the start date.
+          </p>
+        ) : history.isPending || history.error ? (
           <QueryState
             loading={history.isPending}
             error={history.error}
@@ -163,22 +183,24 @@ export function DataExplorer() {
         )}
       </Panel>
       <div className="split-grid">
-        <Panel
-          title="Variables & missingness"
-          subtitle="Statistics for the filtered source records"
-        >
-          <div className="metadata-list">
-            {pollutants.map((p) => (
-              <div className="metadata-row" key={p.key}>
-                <span>{p.label} · µg/m³</span>
-                <span>
-                  {records.filter((r) => r[p.key] != null).length} present ·{" "}
-                  {records.filter((r) => r[p.key] == null).length} missing
-                </span>
-              </div>
-            ))}
-          </div>
-        </Panel>
+        {!invalidRange && (
+          <Panel
+            title="Variables & missingness"
+            subtitle="Statistics for the filtered source records"
+          >
+            <div className="metadata-list">
+              {pollutants.map((p) => (
+                <div className="metadata-row" key={p.key}>
+                  <span>{p.label} · µg/m³</span>
+                  <span>
+                    {records.filter((r) => r[p.key] != null).length} present ·{" "}
+                    {records.filter((r) => r[p.key] == null).length} missing
+                  </span>
+                </div>
+              ))}
+            </div>
+          </Panel>
+        )}
         <Panel title="Reading this dataset" subtitle="Source provenance">
           <div className="content-padding coverage-note">
             These are atmospheric model estimates from Copernicus CAMS, served
