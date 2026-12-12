@@ -85,7 +85,7 @@ describe("chart and theme contracts", () => {
             {
               name: "Forecast contrast",
               data: [["2026-10-15T02:00:00Z", 18]],
-              color: "#7ccee8",
+              color: "#c6a4ff",
               dashed: true,
             },
           ]}
@@ -94,14 +94,14 @@ describe("chart and theme contracts", () => {
     );
     expect(
       screen.getByText("Forecast contrast: 1 points · dashed"),
-    ).toHaveAttribute("data-color", "#7ccee8");
+    ).toHaveAttribute("data-color", "#c6a4ff");
     fireEvent.click(screen.getByRole("button", { name: "dark" }));
     expect(
       screen.getByText("Forecast contrast: 1 points · dashed"),
-    ).toHaveAttribute("data-color", "#08779a");
+    ).toHaveAttribute("data-color", "#7043b9");
     fireEvent.click(screen.getByRole("button", { name: "light" }));
     expect(
       screen.getByText("Forecast contrast: 1 points · dashed"),
-    ).toHaveAttribute("data-color", "#7ccee8");
+    ).toHaveAttribute("data-color", "#c6a4ff");
   });
 });

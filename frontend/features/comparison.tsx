@@ -56,14 +56,13 @@ export function Comparison() {
   });
   return (
     <>
-      <PageTitle
-        title="Different cities. Shared air."
-        description="Compare 2–5 cities on the same scale, with the same source."
-      />
+      <PageTitle title="Compare cities" />
       <div className="comparison-search">
         {selected.length < 5 && (
           <CitySearch
-            placeholder="Add a city to compare..."
+            placeholder={
+              selected.length === 1 ? "Add a second city" : "Add another city"
+            }
             onSelect={(next) =>
               setSelected((list) =>
                 list.some((c) => c.id === next.id) ? list : [...list, next],
@@ -71,86 +70,78 @@ export function Comparison() {
             }
           />
         )}
-      </div>
-      <div className="selected-chips">
-        {selected.map((c) => (
-          <span className="city-chip" key={c.id}>
-            {c.name}
-            <button
-              aria-label={`Remove ${c.name}`}
-              disabled={selected.length === 1}
-              onClick={() =>
-                setSelected((list) => list.filter((item) => item.id !== c.id))
-              }
-            >
-              <X size={13} />
-            </button>
-          </span>
-        ))}
-      </div>
-      {selected.length < 2 && (
-        <Notice>
-          Add a second city using the search above to begin your comparison.
-        </Notice>
-      )}
-      <div className="page-controls" style={{ marginBottom: 20 }}>
-        <select
-          aria-label="Comparison pollutant"
-          value={pollutant}
-          onChange={(e) => setPollutant(e.target.value as Pollutant)}
-        >
-          <option value="pm25">PM2.5</option>
-          <option value="pm10">PM10</option>
-        </select>
-        <select
-          aria-label="Comparison range"
-          value={days}
-          onChange={(e) => setDays(Number(e.target.value))}
-        >
-          {[1, 7, 30, 90].map((d) => (
-            <option key={d} value={d}>
-              {d === 1 ? "24 hours" : `${d} days`}
-            </option>
+        <div className="page-controls">
+          {" "}
+          <select
+            aria-label="Comparison pollutant"
+            value={pollutant}
+            onChange={(e) => setPollutant(e.target.value as Pollutant)}
+          >
+            <option value="pm25">PM2.5</option>
+            <option value="pm10">PM10</option>
+          </select>
+          <select
+            aria-label="Comparison range"
+            value={days}
+            onChange={(e) => setDays(Number(e.target.value))}
+          >
+            {[1, 7, 30, 90].map((d) => (
+              <option key={d} value={d}>
+                {d === 1 ? "24 hours" : `${d} days`}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="selected-chips">
+          {selected.map((c) => (
+            <span className="city-chip" key={c.id}>
+              {c.name}
+              {selected.length > 1 && (
+                <button
+                  aria-label={`Remove ${c.name}`}
+                  disabled={selected.length === 1}
+                  onClick={() =>
+                    setSelected((list) =>
+                      list.filter((item) => item.id !== c.id),
+                    )
+                  }
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </span>
           ))}
-        </select>
+        </div>
       </div>
-      <Panel
-        title="Current perspective"
-        subtitle="Latest available source estimate for each city"
-      >
-        {selected.length < 2 ? (
-          <div className="empty-inline">
-            Choose at least two cities to compare their latest conditions.
-          </div>
-        ) : current.isPending || current.error ? (
-          <QueryState
-            loading={current.isPending}
-            error={current.error}
-            retry={() => current.refetch()}
-          />
-        ) : (
-          <DataTable
-            headers={[
-              "City",
-              "PM2.5 · µg/m³",
-              "PM10 · µg/m³",
-              "Source time · city local",
-              "Age · hours",
-            ]}
-            rows={(current.data?.cities ?? []).map((c) => [
-              c.city.name,
-              formatValue(c.observation?.pm25),
-              formatValue(c.observation?.pm10),
-              localTime(c.observation?.timestamp, c.city.timezone, true),
-              formatValue(c.age_hours),
-            ])}
-          />
-        )}
-      </Panel>
-      <Panel
-        title="History, side by side"
-        subtitle="Synchronized time axis · hover for comparable concentrations"
-      >
+      {selected.length > 1 && (
+        <Panel title="Current conditions">
+          {current.isPending || current.error ? (
+            <QueryState
+              loading={current.isPending}
+              error={current.error}
+              retry={() => current.refetch()}
+            />
+          ) : (
+            <DataTable
+              headers={[
+                "City",
+                "PM2.5 · µg/m³",
+                "PM10 · µg/m³",
+                "Local time",
+                "Age (h)",
+              ]}
+              rows={(current.data?.cities ?? []).map((c) => [
+                c.city.name,
+                formatValue(c.observation?.pm25),
+                formatValue(c.observation?.pm10),
+                localTime(c.observation?.timestamp, c.city.timezone, true),
+                formatValue(c.age_hours),
+              ])}
+            />
+          )}
+        </Panel>
+      )}
+      <Panel title={pollutant === "pm25" ? "PM2.5 history" : "PM10 history"}>
         {histories.every((q) => q.isPending) ? (
           <QueryState loading />
         ) : (
@@ -183,10 +174,7 @@ export function Comparison() {
             ),
         )}
       </Panel>
-      <Panel
-        title="72-hour forecast comparison"
-        subtitle="Evaluated PM2.5 model predictions for supported cities"
-      >
+      <Panel title="PM2.5 forecast · 72h">
         {forecasts.every((q) => q.isPending) ? (
           <QueryState loading />
         ) : forecasts.some((q) => q.data) ? (

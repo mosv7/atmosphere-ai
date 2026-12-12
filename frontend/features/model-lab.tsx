@@ -1,10 +1,11 @@
 "use client";
+import { useReducedMotion } from "@/components/motion";
 import { chartPalette } from "@/lib/chart-theme";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, formatValue, localTime, type Model } from "@/lib/api";
 import { PageTitle, Panel } from "@/components/environment-panels";
-import { QueryState, Notice } from "@/components/query-state";
+import { QueryState } from "@/components/query-state";
 import { DataTable } from "@/components/data-table";
 import { useEnvironment } from "@/components/providers";
 import dynamic from "next/dynamic";
@@ -24,6 +25,7 @@ type Leader = {
   test: Metrics;
 };
 export function ModelLab() {
+  const reduced = useReducedMotion();
   const { city, theme } = useEnvironment();
   const query = useQuery({
     queryKey: ["models"],
@@ -52,9 +54,13 @@ export function ModelLab() {
   const max = Math.max(
     ...(importance?.features?.map((f) => Math.abs(f.importance)) ?? [1]),
   );
-  const muted = theme === "dark" ? "#9dadbf" : "#526676";
+  const muted = theme === "dark" ? "#b8b9c8" : "#526676";
   const base: EChartsOption = {
-    animation: false,
+    animation: !reduced,
+    animationDuration: 750,
+    animationDurationUpdate: 320,
+    animationEasing: "cubicOut",
+    textStyle: { color: muted },
     color: [chartPalette(theme)[1], chartPalette(theme)[0]],
     grid: { left: 55, right: 25, top: 25, bottom: 45 },
     tooltip: { trigger: "axis" },
@@ -63,7 +69,7 @@ export function ModelLab() {
       type: "value",
       axisLabel: { color: muted, fontSize: 10 },
       splitLine: {
-        lineStyle: { color: theme === "dark" ? "#253747" : "#d9e2e8" },
+        lineStyle: { color: theme === "dark" ? "#383842" : "#d9e2e8" },
       },
     },
   };
@@ -73,10 +79,7 @@ export function ModelLab() {
     { actual: number; predicted: number }[] | undefined;
   return (
     <>
-      <PageTitle
-        title="Models, with the evidence."
-        description="Real training. Honest backtesting. Inspect the engineering behind the outlook."
-      >
+      <PageTitle title="Model performance">
         {query.data?.models.length ? (
           <select
             aria-label="Model version"
@@ -104,8 +107,8 @@ export function ModelLab() {
       ) : (
         <>
           <Panel
-            title="Model leaderboard"
-            subtitle="Chronological validation and held-out test · concentration errors in µg/m³"
+            title="Leaderboard"
+            subtitle="Errors in µg/m³"
             action={
               model.active ? (
                 <span className="pill accent">Active · {model.model_name}</span>
@@ -114,26 +117,22 @@ export function ModelLab() {
           >
             <div className="metric-strip">
               <div className="metric">
-                <small>TEST MAE</small>
+                <small>Test MAE</small>
                 <strong>{formatValue(metrics?.mae, 2)}</strong>
-                <span>Mean absolute error · µg/m³</span>
               </div>
               <div className="metric">
-                <small>TEST RMSE</small>
+                <small>Test RMSE</small>
                 <strong>{formatValue(metrics?.rmse, 2)}</strong>
-                <span>Root mean squared error · µg/m³</span>
               </div>
               <div className="metric">
-                <small>TEST SAMPLES</small>
+                <small>Test samples</small>
                 <strong>{formatValue(metrics?.samples, 0)}</strong>
-                <span>Predicted target values</span>
               </div>
               <div className="metric">
-                <small>TRAINED</small>
+                <small>Trained</small>
                 <strong style={{ fontSize: 18 }}>
                   {localTime(model.training_date, city.timezone, true)}
                 </strong>
-                <span>{model.version}</span>
               </div>
             </div>
             <DataTable
@@ -157,12 +156,13 @@ export function ModelLab() {
           </Panel>
           <div className="split-grid">
             <Panel
+              className="horizon-chart"
               title="Error by forecast horizon"
-              subtitle="Test MAE · each lead hour evaluated independently"
+              subtitle="Test MAE · µg/m³"
             >
               {horizon.length ? (
                 <EChart
-                  style={{ height: 290 }}
+                  style={{ height: 284 }}
                   option={{
                     ...base,
                     xAxis: {
@@ -185,8 +185,9 @@ export function ModelLab() {
               )}
             </Panel>
             <Panel
-              title="Global feature importance"
-              subtitle={`${model.version} · ${importance?.method ?? "Explanation availability"}`}
+              className="model-features"
+              title="Feature importance"
+              subtitle={importance?.method ?? "Explanation availability"}
             >
               {!importance?.features?.length ? (
                 <QueryState
@@ -195,7 +196,7 @@ export function ModelLab() {
                 />
               ) : (
                 <>
-                  <div className="feature-bars">
+                  <div className="feature-bars" key={model.version}>
                     {importance.features.slice(0, 12).map((feature) => (
                       <div className="feature-row" key={feature.feature}>
                         <div>
@@ -212,19 +213,16 @@ export function ModelLab() {
                       </div>
                     ))}
                   </div>
-                  <Notice>
-                    {importance.description} These are global predictive
-                    associations, not local causal explanations.
-                  </Notice>
+                  <details className="model-notes">
+                    <summary>Method</summary>
+                    <p>{importance.description}</p>
+                  </details>
                 </>
               )}
             </Panel>
           </div>
           <div className="split-grid">
-            <Panel
-              title="Residual distribution"
-              subtitle="Prediction minus actual source estimate · held-out test"
-            >
+            <Panel title="Residual distribution" subtitle="Test error · µg/m³">
               {residual?.counts.length ? (
                 <EChart
                   style={{ height: 280 }}
@@ -240,6 +238,7 @@ export function ModelLab() {
                       {
                         name: "Test residual count",
                         type: "bar",
+                        animationDelay: (index: number) => index * 8,
                         data: residual.counts,
                       },
                     ],
@@ -249,10 +248,7 @@ export function ModelLab() {
                 <QueryState empty label="Residual diagnostics not recorded" />
               )}
             </Panel>
-            <Panel
-              title="Actual vs predicted"
-              subtitle="Recorded sample of held-out test targets"
-            >
+            <Panel title="Actual vs predicted">
               {scatter?.length ? (
                 <EChart
                   style={{ height: 280 }}
@@ -262,6 +258,8 @@ export function ModelLab() {
                     xAxis: {
                       type: "value",
                       name: "Actual · µg/m³",
+                      nameLocation: "middle",
+                      nameGap: 27,
                       axisLabel: { color: muted },
                     },
                     yAxis: { ...base.yAxis, name: "Predicted" },
@@ -280,10 +278,7 @@ export function ModelLab() {
               )}
             </Panel>
           </div>
-          <Panel
-            title="City-level evaluation"
-            subtitle="Known-city test performance; a pooled score can hide local weaknesses"
-          >
+          <Panel title="By city">
             <DataTable
               headers={[
                 "City",
@@ -302,62 +297,6 @@ export function ModelLab() {
                 formatValue(m.samples, 0),
               ])}
             />
-          </Panel>
-          <Panel
-            title="Training provenance"
-            subtitle="Reproducibility and limits"
-          >
-            <div className="metadata-list">
-              {[
-                "validation_strategy",
-                "strategy",
-                "selection",
-                "supported_city_ids",
-                "heldout_city_id",
-              ].map((key) => (
-                <div className="metadata-row" key={key}>
-                  <span>{key.replaceAll("_", " ")}</span>
-                  <span>
-                    {typeof model.metadata[key] === "string"
-                      ? String(model.metadata[key])
-                      : Array.isArray(model.metadata[key])
-                        ? (model.metadata[key] as string[]).join(", ")
-                        : "Not recorded"}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="metadata-list">
-              {Object.entries(
-                (model.metadata.training_configuration ?? {}) as Record<
-                  string,
-                  unknown
-                >,
-              )
-                .filter(([key]) =>
-                  [
-                    "training_rows",
-                    "validation_rows",
-                    "test_rows",
-                    "origin_stride_hours",
-                    "train_origin_start",
-                    "train_target_end",
-                    "validation_origin_start",
-                    "validation_target_end",
-                    "test_origin_start",
-                    "test_target_end",
-                  ].includes(key),
-                )
-                .map(([key, value]) => (
-                  <div className="metadata-row" key={key}>
-                    <span>{key.replaceAll("_", " ")}</span>
-                    <span>{String(value)}</span>
-                  </div>
-                ))}
-            </div>
-            {((model.metadata.warnings ?? []) as string[]).map((w) => (
-              <Notice key={w}>{w}</Notice>
-            ))}
           </Panel>
         </>
       )}

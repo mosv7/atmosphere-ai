@@ -1,0 +1,351 @@
+/* Keep the ordinary selected backgrounds as a no-JS and reduced-motion fallback. */
+.sliding-highlight {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --settle: cubic-bezier(0.18, 0.78, 0.2, 1);
+    --spring: cubic-bezier(0.22, 1.32, 0.36, 1);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(root) {
+    animation: reveal-theme 520ms var(--settle) both;
+  }
+  @keyframes reveal-theme {
+    from {
+      clip-path: circle(0 at var(--theme-x) var(--theme-y));
+    }
+    to {
+      clip-path: circle(150vmax at var(--theme-x) var(--theme-y));
+    }
+  }
+
+  @media (min-width: 1001px) {
+    .primary-links {
+      position: relative;
+    }
+  }
+  .segmented {
+    position: relative;
+  }
+  .primary-links,
+  .segmented,
+  .globe-times {
+    isolation: isolate;
+  }
+  .sliding-highlight[data-ready] {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: color-mix(in srgb, var(--surface) 89%, var(--accent));
+    border-radius: 999px;
+    box-shadow:
+      inset 0 1px 1px var(--glass-edge),
+      0 2px 7px var(--shadow);
+    transition:
+      transform 370ms var(--spring),
+      width 350ms var(--settle),
+      height 350ms var(--settle);
+  }
+  [data-theme="light"] .sliding-highlight {
+    background: white;
+  }
+  .globe-times .sliding-highlight[data-ready] {
+    background: var(--accent);
+  }
+  .primary-links .sliding-highlight[data-ready] ~ a[aria-current],
+  :is(.segmented, .globe-times)
+    .sliding-highlight[data-ready]
+    ~ button[aria-pressed="true"] {
+    background: transparent;
+    box-shadow: none;
+  }
+  .primary-links a,
+  .segmented button,
+  .globe-times button,
+  .globe-tools button,
+  .button,
+  .city-chip button {
+    transition:
+      transform 290ms var(--spring),
+      color 190ms,
+      background-color 190ms;
+  }
+  :is(.segmented, .globe-times, .globe-tools, .city-chip) button:enabled:active,
+  .button:enabled:active,
+  .primary-links a:active {
+    transform: scale(0.93);
+    transition-duration: 80ms;
+  }
+  .topbar-actions > .button svg,
+  .primary-links a[aria-current] svg {
+    animation: pop 420ms var(--spring);
+  }
+  .brand svg {
+    transition: rotate 630ms var(--spring);
+  }
+  .brand:hover svg {
+    rotate: 32deg;
+  }
+  .city-search > svg,
+  .weather-item svg,
+  .forecast-strip > a svg,
+  .globe-heading a svg,
+  .table-pagination button svg,
+  .city-chip button svg {
+    transition:
+      transform 340ms var(--spring),
+      color 160ms;
+  }
+  .city-search:focus-within > svg {
+    color: var(--accent);
+    transform: rotate(-14deg) scale(1.12);
+  }
+  .search-results {
+    transform-origin: top;
+    animation: unfold 230ms var(--settle);
+  }
+  .city-chip {
+    animation: pop 300ms var(--spring);
+  }
+  .city-chip button:hover svg {
+    transform: rotate(90deg);
+  }
+  .weather-item:hover svg {
+    transform: translateY(-2px) scale(1.18);
+  }
+  .globe-heading a:hover svg,
+  .forecast-strip > a:hover svg {
+    transform: translate(2px, -2px);
+  }
+  .table-pagination button:enabled:first-child:hover svg {
+    transform: translateX(-2px);
+  }
+  .table-pagination button:enabled:last-child:hover svg {
+    transform: translateX(2px);
+  }
+  .scrolling-hours + .table-pagination button:enabled:first-child:hover svg {
+    transform: translateY(-2px);
+  }
+  .scrolling-hours + .table-pagination button:enabled:last-child:hover svg {
+    transform: translateY(2px);
+  }
+  tbody tr,
+  .search-results button {
+    transition: background-color 170ms;
+  }
+  tbody tr:hover {
+    background-color: var(--tint);
+  }
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition:
+        block-size 280ms var(--settle),
+        content-visibility 280ms allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+    }
+  }
+
+  .night-canvas[data-status="ready"] {
+    animation: dawn 420ms ease-out;
+  }
+  .globe-inspector {
+    animation: arrive 500ms var(--settle);
+  }
+  .globe-heading h1,
+  .globe-tools > * {
+    animation: arrive 380ms var(--settle);
+  }
+  .globe-value .big-number {
+    animation: glint 660ms var(--settle);
+  }
+  .pin-core {
+    transition:
+      box-shadow 260ms,
+      width 230ms var(--spring),
+      height 230ms var(--spring);
+  }
+  .globe-pin.selected::before {
+    content: "";
+    position: absolute;
+    width: 31px;
+    height: 31px;
+    border: 1.5px solid #8bffff;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: pulse 2.9s ease-out 2 both;
+  }
+  .pin-title {
+    transform-origin: bottom left;
+    animation: pop 300ms var(--spring);
+  }
+  .flip .pin-title {
+    transform-origin: bottom right;
+  }
+  .page-title,
+  main:not(.overview) > :is(.panel, .split-grid, .detail-grid, .metric-strip) {
+    animation: arrive 390ms var(--settle) backwards;
+  }
+  main:not(.overview) > :is(.split-grid, .detail-grid):nth-child(n + 3) {
+    animation-delay: 65ms;
+  }
+  :is(
+      .globe-list,
+      .current-readings,
+      .weather-list,
+      .metric-strip,
+      .search-results
+    )
+    > * {
+    animation: arrive 340ms var(--settle) backwards;
+  }
+  :is(
+      .globe-list,
+      .current-readings,
+      .weather-list,
+      .metric-strip,
+      .search-results
+    )
+    > :nth-child(2) {
+    animation-delay: 35ms;
+  }
+  :is(
+      .globe-list,
+      .current-readings,
+      .weather-list,
+      .metric-strip,
+      .search-results
+    )
+    > :nth-child(3) {
+    animation-delay: 70ms;
+  }
+  :is(
+      .globe-list,
+      .current-readings,
+      .weather-list,
+      .metric-strip,
+      .search-results
+    )
+    > :nth-child(4) {
+    animation-delay: 105ms;
+  }
+  :is(
+      .globe-list,
+      .current-readings,
+      .weather-list,
+      .metric-strip,
+      .search-results
+    )
+    > :nth-child(5) {
+    animation-delay: 140ms;
+  }
+  :is(
+      .globe-list,
+      .current-readings,
+      .weather-list,
+      .metric-strip,
+      .search-results
+    )
+    > :nth-child(n + 6) {
+    animation-delay: 175ms;
+  }
+  .feature-track span {
+    transform-origin: left;
+    animation: grow 690ms var(--settle);
+  }
+  @supports (animation-timeline: view()) {
+    .feature-track span {
+      animation-timeline: view();
+      animation-range: entry 0% cover 18%;
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes dawn {
+    from {
+      opacity: 0.14;
+    }
+  }
+  @keyframes pulse {
+    from {
+      scale: 0.95;
+      opacity: 0.92;
+    }
+    65%,
+    to {
+      scale: 2.55;
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0.1;
+      transform: scale(0.78);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.1;
+      transform: translateY(10px);
+    }
+  }
+  @keyframes unfold {
+    from {
+      opacity: 0.1;
+      transform: translateY(-5px) scale(0.98);
+    }
+  }
+  @keyframes glint {
+    from {
+      opacity: 0.3;
+      transform: perspective(320px) translateY(8px) rotateX(-25deg);
+      background-size: 100% 200%;
+      background-position: 50% 100%;
+    }
+    55% {
+      background-position: 50% 0%;
+      background-size: 100% 155%;
+    }
+    to {
+      background-position: 50% 50%;
+      background-size: 100% 100%;
+    }
+  }
+}
+/* Confine the moving reflection to the glass, behind text and controls. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) {
+  .globe-inspector::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background: radial-gradient(
+      210px circle at var(--light-x) var(--light-y),
+      #aecfff22,
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .globe-inspector:hover::before {
+    opacity: 1;
+  }
+}

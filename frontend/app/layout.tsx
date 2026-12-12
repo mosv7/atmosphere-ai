@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/dm-sans";
 import "./globals.css";
+import "./globe.css";
+import "./motion.css";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Providers } from "@/components/providers";
 import { AppShell } from "@/components/app-shell";

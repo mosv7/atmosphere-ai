@@ -1,5 +1,5 @@
-const darkPalette = ["#52e0ac", "#7ccee8", "#f1bf72", "#c6b3e8", "#e88b91"];
-const lightPalette = ["#087b59", "#08779a", "#946112", "#7651a4", "#b64250"];
+const darkPalette = ["#89bcff", "#c6a4ff", "#67dec8", "#ff99bd", "#ffbd87"];
+const lightPalette = ["#075dcb", "#7043b9", "#007b65", "#b32c6e", "#b2531e"];
 export function chartPalette(theme: "dark" | "light") {
   return theme === "dark" ? darkPalette : lightPalette;
 }

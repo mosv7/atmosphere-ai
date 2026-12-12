@@ -1,4 +1,5 @@
-import { GlobalExplorer } from "@/features/global-explorer";
+import { redirect } from "next/navigation";
+
 export default function Page() {
-  return <GlobalExplorer />;
+  redirect("/");
 }

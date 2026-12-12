@@ -1,4 +1,5 @@
-import { SystemStatus } from "@/features/system-status";
+import { redirect } from "next/navigation";
+
 export default function Page() {
-  return <SystemStatus />;
+  redirect("/");
 }

@@ -1,0 +1,521 @@
+.overview {
+  padding: 0;
+  max-width: none;
+}
+.globe-stage {
+  --gutter: clamp(16px, 2vw, 44px);
+  --glass: rgb(14 17 30 / 40%);
+  --line: rgb(235 241 255 / 21%);
+  position: relative;
+  height: max(640px, calc(100svh - var(--header-height)));
+  display: flex;
+  align-items: center;
+  padding: var(--gutter);
+  background: #01040a;
+  isolation: isolate;
+}
+[data-theme="light"] .globe-stage {
+  --glass: rgb(249 250 255 / 79%);
+  --line: #2229442e;
+}
+.globe-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+.night-canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.night-canvas:active {
+  cursor: grabbing;
+}
+.night-canvas:focus-visible {
+  outline: 3px solid #53efec;
+  outline-offset: -4px;
+}
+.globe-loading,
+.globe-fallback > div {
+  position: absolute;
+  top: 45%;
+  left: 60%;
+  transform: translate(-50%, -50%);
+  color: #c9d9ec;
+}
+.globe-fallback {
+  height: 100%;
+  background:
+    linear-gradient(#0004, #01071399),
+    url("/earth-night-small.webp") center center/cover;
+}
+.globe-fallback > div {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  background: #07121fee;
+  border-radius: 14px;
+  text-align: center;
+  width: min(260px, 80%);
+}
+.globe-fallback select {
+  max-width: 100%;
+  color: var(--text);
+  min-width: 0;
+}
+.globe-fallback a {
+  text-decoration: underline;
+}
+.globe-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: white;
+  outline-offset: 0;
+  border-radius: 50%;
+}
+.pin-core {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #b5ffff;
+  box-shadow:
+    0 0 0 3px #011620aa,
+    0 0 0 4px #5fc7d7ac;
+}
+.globe-pin:is(.selected, :hover, :focus-visible) {
+  z-index: 1;
+}
+.globe-pin:is(.selected, :hover, :focus-visible) .pin-core {
+  background: #fff;
+  width: 12px;
+  height: 12px;
+  box-shadow:
+    0 0 0 8px #1fbec988,
+    0 0 0 9px #83faff,
+    0 0 22px 9px #19dadb6b;
+}
+.pin-title {
+  display: none;
+  position: absolute;
+  bottom: calc(50% + 30px);
+  left: calc(50% + 43px);
+  background: #020910e8;
+  border: 1px solid #b3c6d4;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 17px;
+  font-weight: 550;
+  width: max-content;
+  max-width: 200px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pin-title:before {
+  content: "";
+  position: absolute;
+  background: white;
+  height: 1px;
+  width: 50px;
+  right: 100%;
+  top: 88%;
+  transform-origin: 100% 0;
+  transform: rotate(-42deg);
+}
+.globe-pin.flip .pin-title {
+  left: auto;
+  right: calc(50% + 43px);
+}
+.globe-pin.flip .pin-title:before {
+  left: 100%;
+  transform-origin: 0 0;
+  transform: rotate(42deg);
+}
+.globe-pin:is(.selected, :hover, :focus-visible) .pin-title {
+  display: block;
+}
+.globe-tools {
+  z-index: 2;
+  display: grid;
+  gap: 15px;
+  position: absolute;
+  top: var(--gutter);
+  right: var(--gutter);
+}
+.globe-tools > *,
+.globe-inspector,
+.globe-times {
+  background:
+    linear-gradient(
+      147deg,
+      #fff2 0%,
+      #ffffff06 27%,
+      transparent 48%,
+      #818ed020 86%,
+      #fff2
+    ),
+    var(--glass);
+  border: 1px solid #ffffff47;
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow:
+    inset 0 1px 1px #ffffff4d,
+    inset 1px 0 1px #ffffff1f,
+    inset 0 -1px 1px #a5bdff38,
+    0 16px 42px #03072133;
+}
+.globe-tools > * {
+  border-radius: 28px;
+  overflow: hidden;
+}
+.globe-tools button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  outline-offset: -4px;
+}
+.globe-tools button + button {
+  border-top: 1px solid var(--line);
+}
+.globe-tools button:hover,
+.globe-times button:hover {
+  background: var(--raised);
+}
+.globe-times {
+  z-index: 2;
+  position: absolute;
+  bottom: 36px;
+  left: 60%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 5px;
+  border-radius: 36px;
+  white-space: nowrap;
+  gap: 4px;
+}
+.globe-times button {
+  font-size: 15px;
+  font-weight: 550;
+  border-radius: 28px;
+  padding: 0 clamp(15px, 2.2vw, 45px);
+  height: 44px;
+  outline-offset: -3px;
+}
+.globe-times button[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--accent);
+}
+.earth-credit {
+  position: absolute;
+  bottom: 8px;
+  right: 14px;
+  font-size: 12px;
+  color: #ebf5ff;
+  background: #010811af;
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+.earth-credit:hover {
+  text-decoration: underline;
+}
+.globe-inspector {
+  position: relative;
+  width: clamp(305px, 28vw, 440px);
+  border-radius: 30px;
+  --muted: #d3d8eb;
+  padding: 0 clamp(18px, 1.8vw, 32px) 12px;
+  max-height: 100%;
+  overflow: auto;
+  font-variant-numeric: tabular-nums;
+  --space: clamp(10px, 1.8vh, 22px);
+}
+.globe-heading,
+.globe-heading a,
+.globe-reading,
+.globe-list div,
+.source-date,
+.forecast-strip > a,
+.globe-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.globe-heading {
+  padding: var(--space) 0;
+  gap: 9px;
+  border-bottom: 1px solid var(--line);
+}
+.globe-heading > svg {
+  flex: none;
+  color: var(--accent);
+}
+.globe-heading h1 {
+  font-size: clamp(19px, 1.65vw, 27px);
+  letter-spacing: -0.6px;
+  overflow-wrap: anywhere;
+  margin-right: auto;
+}
+.globe-heading a {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  margin-right: -10px;
+  flex: none;
+}
+.globe-heading a:hover,
+.forecast-strip > a:hover,
+.globe-detail {
+  color: var(--accent);
+}
+.globe-reading {
+  padding: var(--space) 0 6px;
+  gap: 5px;
+}
+.globe-reading select {
+  font-size: clamp(19px, 1.5vw, 24px);
+  font-weight: 600;
+  background: transparent;
+  border: none;
+  width: 108px;
+  padding: 0;
+}
+.globe-reading option {
+  background: var(--surface);
+  font-size: 16px;
+}
+.globe-reading p,
+.globe-value span {
+  font-size: 14px;
+  color: var(--muted);
+}
+.globe-value {
+  text-align: right;
+  min-width: 0;
+}
+.globe-value .big-number {
+  display: block;
+  font:
+    610 clamp(40px, 4.4vw, 72px)/1 -apple-system,
+    BlinkMacSystemFont,
+    "DM Sans Variable",
+    sans-serif;
+  letter-spacing: -0.055em;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.source-date {
+  justify-content: flex-start;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  padding-bottom: var(--space);
+}
+.forecast-strip,
+.globe-list {
+  border-top: 1px solid var(--line);
+}
+.forecast-strip {
+  padding: var(--space) 0;
+}
+.forecast-strip > a {
+  font-size: clamp(15px, 1.2vw, 19px);
+  font-weight: 550;
+  margin-bottom: 4px;
+}
+.forecast-strip .data-chart {
+  padding: 0;
+  margin: 0 -8px;
+}
+.forecast-strip .chart-loading {
+  height: 138px;
+}
+.forecast-strip details {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.forecast-strip summary {
+  cursor: pointer;
+}
+.forecast-strip details span {
+  display: block;
+  padding: 5px 0;
+}
+.globe-list {
+  margin: 0;
+}
+.globe-list div {
+  padding: clamp(7px, 1.15vh, 16px) 0;
+  font-size: clamp(15px, 1.15vw, 19px);
+  font-weight: 500;
+}
+.globe-list div + div {
+  border-top: 1px solid color-mix(in srgb, var(--line) 52%, transparent);
+}
+.globe-list dd span {
+  font-size: 14px;
+  color: var(--muted);
+  margin-left: 6px;
+}
+.globe-inspector .query-state {
+  min-height: 105px;
+  gap: 5px;
+  padding: 10px 0;
+}
+.globe-inspector .notice {
+  padding: 9px 0;
+  background: transparent;
+}
+.globe-detail {
+  padding: 10px 0;
+}
+.globe-history {
+  max-width: 1520px;
+  margin: auto;
+  padding: 28px var(--gutter, 2vw) 4px;
+}
+@media (min-width: 820px) and (max-height: 780px) {
+  .globe-inspector {
+    --space: 9px;
+    padding-bottom: 6px;
+  }
+  .globe-list div {
+    padding: 6px 0;
+    font-size: 15px;
+  }
+  .globe-value .big-number {
+    font-size: 56px;
+  }
+  .globe-stage {
+    --gutter: 16px;
+  }
+}
+@media (min-width: 820px) and (max-width: 960px) {
+  .globe-times {
+    left: 68%;
+  }
+}
+@media (max-width: 819px) {
+  .globe-stage {
+    height: auto;
+    display: block;
+    padding: 0;
+    background: var(--bg);
+  }
+  .globe-scene {
+    position: relative;
+    height: clamp(360px, 51svh, 600px);
+    background: #01040a;
+  }
+  .globe-inspector {
+    width: calc(100% - 24px);
+    margin: -20px auto 0;
+    max-height: none;
+    padding: 0 18px 12px;
+    background:
+      linear-gradient(130deg, #a3baff27, transparent 46%),
+      color-mix(in srgb, var(--surface) 70%, transparent);
+  }
+  .globe-value .big-number {
+    font-size: 52px;
+  }
+  .globe-heading h1 {
+    font-size: 23px;
+  }
+  .globe-tools button {
+    width: 44px;
+    height: 44px;
+  }
+  .globe-tools {
+    right: 10px;
+    top: 12px;
+    gap: 8px;
+  }
+  .globe-times {
+    left: 50%;
+    bottom: 50px;
+    padding: 3px;
+    gap: 0;
+  }
+  .globe-times button {
+    padding: 0 clamp(10px, 3.55vw, 26px);
+    font-size: 14px;
+  }
+  .globe-history {
+    padding: 16px;
+  }
+  .pin-title {
+    font-size: 14px;
+    padding: 4px 8px;
+    max-width: 95px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .globe-loading,
+  .globe-fallback > div {
+    left: 50%;
+  }
+  .earth-credit {
+    font-size: 11px;
+    bottom: 24px;
+  }
+}
+[data-theme="light"] .globe-inspector .big-number {
+  -webkit-text-stroke: 0;
+  filter: none;
+}
+[data-theme="light"] .globe-inspector {
+  --muted: #42485a;
+}
+.globe-inspector .big-number,
+.globe-list dd strong {
+  background-image: var(--gloss);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 600;
+  filter: drop-shadow(0 1px 1px #080a1630);
+}
+.globe-inspector .big-number {
+  -webkit-text-stroke: 0.5px #ffffff52;
+  filter: drop-shadow(0 2px 1px #0002) drop-shadow(0 0 12px #a7c1ff2b);
+}
+.globe-list dd strong {
+  font-size: 1.07em;
+}
+.globe-inspector details summary {
+  font-size: 12px;
+}
+.globe-inspector details {
+  color: var(--muted);
+}
+@media (min-width: 820px) and (max-width: 1000px) {
+  .globe-times {
+    bottom: 95px;
+  }
+  .globe-stage {
+    padding-bottom: 88px;
+    height: max(732px, calc(100svh - var(--header-height)));
+  }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .globe-inspector,
+  .globe-tools > *,
+  .globe-times {
+    background: var(--surface);
+  }
+}
+@media (forced-colors: active) {
+  .globe-inspector .big-number,
+  .globe-list dd strong {
+    -webkit-text-fill-color: currentColor;
+    -webkit-text-stroke: 0;
+    filter: none;
+  }
+}

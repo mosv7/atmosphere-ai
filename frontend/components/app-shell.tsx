@@ -1,147 +1,98 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+
 import {
-  Activity,
-  ArrowUpRight,
   ChartNoAxesCombined,
   Cloud,
-  Database,
-  Globe2,
-  House,
-  Layers3,
-  Menu,
-  Moon,
-  Orbit,
-  Sun,
-  X,
+  Earth,
   GitCompareArrows,
+  Layers3,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { useEnvironment } from "./providers";
+import { SlidingHighlight, switchTheme } from "./motion";
 import { CitySearch } from "./city-search";
 import { Button } from "./ui/button";
-const nav = [
-  ["/", "Overview", House],
-  ["/city", "City intelligence", ChartNoAxesCombined],
-  ["/forecast", "Forecast studio", Cloud],
-  ["/explorer", "Global explorer", Globe2],
-  ["/comparison", "Comparison", GitCompareArrows],
-  ["/models", "Model intelligence", Layers3],
-  ["/data", "Data explorer", Database],
-  ["/status", "System status", Activity],
+const mainLinks = [
+  ["/", "Globe", Earth],
+  ["/city", "Cities", ChartNoAxesCombined],
+  ["/forecast", "Forecast", Cloud],
+  ["/comparison", "Compare", GitCompareArrows],
+  ["/models", "Models", Layers3],
 ] as const;
 export function AppShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const { theme, toggleTheme, city } = useEnvironment();
-  const [menu, setMenu] = useState(false);
+  function links() {
+    return mainLinks.map(([href, label, Icon]) => (
+      <Link
+        key={href}
+        href={href}
+        aria-current={path === href ? "page" : undefined}
+      >
+        <Icon size={18} aria-hidden />
+        {label}
+      </Link>
+    ));
+  }
   return (
-    <div className="app-shell">
+    <div className="workspace">
       <a href="#main" className="skip-link">
         Skip to content
       </a>
-      <aside
-        className={`sidebar ${menu ? "is-open" : ""}`}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") setMenu(false);
-        }}
-      >
-        <Link className="brand" href="/" aria-label="Atmosphere AI overview">
-          <span className="orbital-brand">
-            <Orbit size={51} strokeWidth={1} />
-          </span>
-          <span>
-            ATMOSPHERE<span className="brand-ai">AI</span>
-          </span>
-        </Link>
-        <button
-          className="mobile-close"
-          aria-label="Close navigation"
-          onClick={() => setMenu(false)}
-        >
-          <X />
-        </button>
-        <div className="nav-label">WORKSPACE</div>
-        <nav aria-label="Main navigation">
-          {nav.map(([href, label, Icon]) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setMenu(false)}
-              className={path === href ? "active" : ""}
-              aria-current={path === href ? "page" : undefined}
-            >
-              <Icon size={18} strokeWidth={1.7} />
-              {label}
-              {path === href && <span className="nav-dot" />}
-            </Link>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="source-orbit">
-            <Globe2 size={18} />
-            <span>
-              One planet.
-              <br />
-              <strong>A clearer perspective.</strong>
-            </span>
-          </div>
-          <a
-            href="https://open-meteo.com/en/docs/air-quality-api"
-            target="_blank"
-            rel="noreferrer"
+      <header className="topbar">
+        <Link href="/" className="brand" aria-label="Atmosphere AI overview">
+          <svg
+            viewBox="0 0 52 40"
+            width="46"
+            height="38"
+            fill="none"
+            strokeWidth="2.4"
+            aria-hidden
           >
-            Explore the data source <ArrowUpRight size={13} />
-          </a>
-          <small>CAMS model estimates</small>
+            <circle cx="26" cy="20" r="15" stroke="currentColor" />
+            <ellipse
+              cx="26"
+              cy="20"
+              rx="26"
+              ry="7"
+              transform="rotate(-29 26 20)"
+              stroke="var(--accent)"
+            />
+          </svg>
+          Atmosphere AI
+        </Link>
+        <nav aria-label="Main navigation" className="primary-links">
+          <SlidingHighlight value={path} />
+          {links()}
+        </nav>
+        <div className="topbar-actions">
+          <CitySearch placeholder="Search a city" />
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            onClick={(event) => switchTheme(event.currentTarget, toggleTheme)}
+          >
+            {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
+          </Button>
         </div>
-      </aside>
-      {menu && (
-        <button
-          className="menu-scrim"
-          aria-label="Close navigation"
-          onClick={() => setMenu(false)}
-        />
-      )}
-      <div className="workspace">
-        <header className="topbar">
-          <div className="breadcrumb">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="mobile-menu"
-              aria-label="Open navigation"
-              onClick={() => setMenu(true)}
-            >
-              <Menu size={20} />
-            </Button>
-            <span>Workspace</span>
-            <span className="crumb-divider">/</span>
-            <strong>
-              {nav.find(([href]) => href === path)?.[1] ?? "Overview"}
-            </strong>
-          </div>
-          <div className="topbar-actions">
-            <CitySearch />
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-              onClick={toggleTheme}
-            >
-              {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-            </Button>
-          </div>
-        </header>
-        <main id="main">{children}</main>
-        <footer className="app-footer">
-          <span>
-            <span className="footer-dot" /> CAMS via Open-Meteo · Model
-            estimates, not station measurements
-          </span>
-          <span>Times in {city.timezone}</span>
-        </footer>
-      </div>
+      </header>
+      <main id="main" className={path === "/" ? "overview" : undefined}>
+        {children}
+      </main>
+      <footer className="app-footer">
+        <a
+          href="https://open-meteo.com/en/docs/air-quality-api"
+          target="_blank"
+          rel="noreferrer"
+        >
+          CAMS estimates · Open-Meteo
+        </a>
+        <span>{city.timezone}</span>
+      </footer>
     </div>
   );
 }

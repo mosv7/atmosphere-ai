@@ -1,4 +1,5 @@
-import { DataExplorer } from "@/features/data-explorer";
+import { redirect } from "next/navigation";
+
 export default function Page() {
-  return <DataExplorer />;
+  redirect("/");
 }

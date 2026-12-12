@@ -38,15 +38,15 @@ export function ForecastStudio() {
     : null;
   const series: ChartSeries[] = [
     {
-      name: "Historical CAMS estimates",
+      name: "CAMS",
       data: (history.data?.records ?? [])
         .slice(-72)
         .map((v) => [v.timestamp, v.pm25]),
     },
     {
-      name: "ML prediction",
+      name: "Forecast",
       data: values.map((v) => [v.timestamp, v.predicted_pm25]),
-      color: "#7ccee8",
+      color: "#c6a4ff",
       dashed: true,
     },
   ];
@@ -71,10 +71,7 @@ export function ForecastStudio() {
   }
   return (
     <>
-      <PageTitle
-        title="See what comes next."
-        description={`The next ${horizon} hours of PM2.5 in ${city.name}. Evaluated models, explicit limits.`}
-      >
+      <PageTitle title={`${city.name} · forecast`}>
         <select
           aria-label="Forecast horizon"
           value={horizon}
@@ -82,11 +79,11 @@ export function ForecastStudio() {
         >
           {[24, 48, 72].map((h) => (
             <option key={h} value={h}>
-              {h}-hour horizon
+              {h} hours
             </option>
           ))}
         </select>
-        <span className="pill">PM2.5 · µg/m³</span>
+
         <Button
           variant="outline"
           disabled={refresh.isPending}
@@ -106,8 +103,14 @@ export function ForecastStudio() {
         </Notice>
       )}
       <Panel
-        title={`${city.name} · forecast`}
-        subtitle="Solid: historical source estimates · Dashed: model predictions"
+        title="PM2.5 · µg/m³"
+        action={
+          data && (
+            <span className="muted">
+              Issued {localTime(data.issued_at, city.timezone, true)}
+            </span>
+          )
+        }
       >
         {query.isPending || query.error || !data ? (
           <QueryState
@@ -118,64 +121,48 @@ export function ForecastStudio() {
           />
         ) : (
           <>
-            <div className="metric-strip">
+            <div className="metric-strip forecast-metrics">
               <div className="metric">
-                <small>EXPECTED PEAK</small>
-                <strong>
-                  {formatValue(peak?.predicted_pm25)} <small>µg/m³</small>
-                </strong>
+                <small>Peak</small>
+                <strong>{formatValue(peak?.predicted_pm25)}</strong>
                 <span>{localTime(peak?.timestamp, city.timezone, true)}</span>
               </div>
               <div className="metric">
-                <small>PERIOD AVERAGE</small>
-                <strong>
-                  {formatValue(average)} <small>µg/m³</small>
-                </strong>
-                <span>Across {values.length} hourly predictions</span>
+                <small>Average</small>
+                <strong>{formatValue(average)}</strong>
+                <span>{values.length} hours</span>
               </div>
               <div className="metric">
-                <small>EXPECTED CHANGE</small>
+                <small>Change</small>
                 <strong>
                   {values.length > 1
-                    ? `${formatValue(values.at(-1)!.predicted_pm25 - values[0].predicted_pm25)} µg/m³`
+                    ? formatValue(
+                        values.at(-1)!.predicted_pm25 -
+                          values[0].predicted_pm25,
+                      )
                     : "—"}
                 </strong>
-                <span>Last prediction minus first prediction</span>
+                <span>+1h → +{horizon}h</span>
               </div>
             </div>
             <DataChart
-              height={360}
+              height={300}
               series={series}
               boundary={values[0]?.timestamp}
             />
-            <div className="panel-footnote">
-              Issued {localTime(data.issued_at, city.timezone, true)} · Input
-              source time{" "}
-              {localTime(data.observation_timestamp, city.timezone, true)}
-            </div>
-            {!calibrated && (
-              <Notice>
-                Prediction intervals are omitted: no calibrated uncertainty
-                estimate is available.
-              </Notice>
-            )}
-            {data.warnings?.map((w) => (
-              <Notice key={w}>{w}</Notice>
-            ))}
           </>
         )}
       </Panel>
-      <div className="detail-grid">
-        <Panel
-          title="Every hour, inspectable"
-          subtitle="Predictions are estimates, not measured future conditions"
-        >
+      <div className="detail-grid forecast-grid">
+        <Panel title="Hourly forecast">
           {values.length ? (
             <DataTable
+              key={`${city.id}-${horizon}-${data?.issued_at}`}
+              scrollRows={7}
               headers={[
-                "Local target time",
+                "Local time",
                 "Horizon",
-                "Predicted PM2.5",
+                "PM2.5",
                 ...(calibrated ? ["Lower", "Upper"] : []),
               ]}
               rows={values.map((v) => [
@@ -191,10 +178,14 @@ export function ForecastStudio() {
             <QueryState empty label="No predictions available" />
           )}
         </Panel>
-        <Panel title="Behind the forecast" subtitle="Model provenance">
+        <Panel title="Model">
           <div className="metadata-list">
             {[
-              ["Model family", data?.model_family],
+              ["Family", data?.model_family],
+              [
+                "Input time",
+                localTime(data?.observation_timestamp, city.timezone, true),
+              ],
               ["Version", data?.model_version],
               ["Source", data?.source],
               [
@@ -216,6 +207,20 @@ export function ForecastStudio() {
               </div>
             ))}
           </div>
+          {data && (!calibrated || data.warnings?.length > 0) && (
+            <details className="model-notes">
+              <summary>Forecast notes</summary>
+              {!calibrated && (
+                <p>
+                  Prediction intervals are omitted because no calibrated
+                  uncertainty estimate is available.
+                </p>
+              )}
+              {data.warnings?.map((w) => (
+                <p key={w}>{w}</p>
+              ))}
+            </details>
+          )}
         </Panel>
       </div>
     </>
