@@ -1,6 +1,6 @@
 # Implementation status
 
-Delivery branch: `codex/build-atmosphere-ai`.
+Delivery branch: `main`.
 
 ## December 2026 interface
 
@@ -106,7 +106,7 @@ Regression tests cover the state/inference defects; scoped independent re-review
 
 ## Practical limits
 
-See [known limitations](LIMITATIONS.md) and the feature follow-ups below. The delivery branch is `codex/build-atmosphere-ai`. External provider and tile availability, commercial API licensing, uncertainty calibration, broader geographic evaluation and multi-worker operation remain open. [GitHub repository](https://github.com/mosv7/atmosphere-ai) · [CI runs](https://github.com/mosv7/atmosphere-ai/actions)
+See [known limitations](LIMITATIONS.md) and the feature follow-ups below. The delivery branch is `main`. External provider and tile availability, commercial API licensing, uncertainty calibration, broader geographic evaluation and multi-worker operation remain open. [GitHub repository](https://github.com/mosv7/atmosphere-ai) · [CI runs](https://github.com/mosv7/atmosphere-ai/actions)
 
 ## Remaining features and follow-ups
 

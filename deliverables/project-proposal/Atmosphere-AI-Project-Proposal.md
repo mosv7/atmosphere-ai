@@ -162,8 +162,8 @@
 ### المراجع المرتبطة بالمشروع
 
 - [المستودع العام](https://github.com/mosv7/atmosphere-ai)
-- [متطلبات البناء الأصلية](https://github.com/mosv7/atmosphere-ai/blob/codex/build-atmosphere-ai/docs/BUILD_SPEC.md)
-- [منهجية التدريب والتقييم](https://github.com/mosv7/atmosphere-ai/blob/codex/build-atmosphere-ai/docs/ML_METHODOLOGY.md)
-- [نتائج التجربة المحفوظة](https://github.com/mosv7/atmosphere-ai/blob/codex/build-atmosphere-ai/docs/ML_EVALUATION.json)
-- [حالة التنفيذ وحدود النسخة](https://github.com/mosv7/atmosphere-ai/blob/codex/build-atmosphere-ai/docs/IMPLEMENTATION_STATUS.md)
-- [مصادر البيانات ونسبها إلى مزوديها](https://github.com/mosv7/atmosphere-ai/blob/codex/build-atmosphere-ai/docs/DATA_SOURCES.md)
+- [متطلبات البناء الأصلية](https://github.com/mosv7/atmosphere-ai/blob/main/docs/BUILD_SPEC.md)
+- [منهجية التدريب والتقييم](https://github.com/mosv7/atmosphere-ai/blob/main/docs/ML_METHODOLOGY.md)
+- [نتائج التجربة المحفوظة](https://github.com/mosv7/atmosphere-ai/blob/main/docs/ML_EVALUATION.json)
+- [حالة التنفيذ وحدود النسخة](https://github.com/mosv7/atmosphere-ai/blob/main/docs/IMPLEMENTATION_STATUS.md)
+- [مصادر البيانات ونسبها إلى مزوديها](https://github.com/mosv7/atmosphere-ai/blob/main/docs/DATA_SOURCES.md)

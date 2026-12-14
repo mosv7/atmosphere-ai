@@ -17,7 +17,7 @@ GET forecast/72h?city_id= and POST forecast/generate `{city_id}`: `{city, issued
 GET models: `{models: [{version,model_name,training_date,metrics,metadata,active}]}`. GET models/metrics same or metadata leaderboard; GET models/feature-importance: `{features:[{feature,importance}],method,description}`. GET data/coverage: `{cities:[{city,records,start,end,missing_pm25,latest_ingestion}],source}`. GET system/status: honest live operational fields. GET analytics/city-comparison?city_ids= comma separated: `{cities:[current payload]}`. Additional analytics endpoints use stored real records. Errors `{detail: string}`.
 
 ## Tasks and ownership
-1. Root: validate APIs/environment, initialize repository on codex/build-atmosphere-ai, document plan and design.
+1. Root: validate APIs/environment, use main as the delivery branch, document plan and design.
 2. Backend implementer: backend app except app/ml, backend tests except ML, migrations, requirements. Coordinate ML adapter contract. API integration, normalized idempotent storage, caching/retries, scheduler, all routes.
 3. ML implementer: backend/app/ml, ML tests, collect/train/evaluate CLI, real collection/training artifacts and metrics. Coordinate ORM access with backend. Six models/baselines; temporal purging, held-out city evaluation, test leakage. Metadata and artifact schema shared with backend.
 4. Frontend implementer: frontend plus DESIGN.md and premium-ui.json. Eight routes, common shell/search, ECharts, MapLibre, shadcn primitives, themes, accessible loading/error states, real endpoints.

@@ -162,8 +162,8 @@ Implementation records dated 15 October 2026 report 25 passing backend and ML te
 ### Project references
 
 - [Public repository](https://github.com/mosv7/atmosphere-ai)
-- [Original build requirements](https://github.com/mosv7/atmosphere-ai/blob/codex/build-atmosphere-ai/docs/BUILD_SPEC.md)
-- [Training and evaluation methodology](https://github.com/mosv7/atmosphere-ai/blob/codex/build-atmosphere-ai/docs/ML_METHODOLOGY.md)
-- [Saved experiment results](https://github.com/mosv7/atmosphere-ai/blob/codex/build-atmosphere-ai/docs/ML_EVALUATION.json)
-- [Implementation status and remaining work](https://github.com/mosv7/atmosphere-ai/blob/codex/build-atmosphere-ai/docs/IMPLEMENTATION_STATUS.md)
-- [Data sources and attribution](https://github.com/mosv7/atmosphere-ai/blob/codex/build-atmosphere-ai/docs/DATA_SOURCES.md)
+- [Original build requirements](https://github.com/mosv7/atmosphere-ai/blob/main/docs/BUILD_SPEC.md)
+- [Training and evaluation methodology](https://github.com/mosv7/atmosphere-ai/blob/main/docs/ML_METHODOLOGY.md)
+- [Saved experiment results](https://github.com/mosv7/atmosphere-ai/blob/main/docs/ML_EVALUATION.json)
+- [Implementation status and remaining work](https://github.com/mosv7/atmosphere-ai/blob/main/docs/IMPLEMENTATION_STATUS.md)
+- [Data sources and attribution](https://github.com/mosv7/atmosphere-ai/blob/main/docs/DATA_SOURCES.md)
