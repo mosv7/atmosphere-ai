@@ -2,6 +2,10 @@
 
 Delivery branch: `codex/build-atmosphere-ai`.
 
+## December 2026 interface
+
+The [screen gallery](USER_GUIDE.md#screen-gallery) covers Globe, Cities, Forecast, Compare and Models. The older explorer, data and status routes redirect to Globe. Mobile examples use Chrome viewport emulation. The checks below describe their original test runs.
+
 ## Final assessment rehearsal, December 11, 2026
 
 | Requirement | Evidence and status |
@@ -77,7 +81,7 @@ The seven browser journeys cover:
 6. Actual map zoom/location selection -> Nairobi source data with honest unsupported forecast coverage.
 7. Historical map control -> real snapshot timestamps at/before the selected cutoff.
 
-Browser: installed Microsoft Edge via Playwright because the Browser plugin was unavailable. Desktop viewport 1440x1000; mobile 390x844. Screenshots in `docs/screenshots` were visually inspected against the generated concept. Screenshot capture waits for data/map loading and disables unfinished CSS transitions.
+Browser: installed Microsoft Edge via Playwright because the Browser plugin was unavailable. Desktop viewport 1440x1000; mobile 390x844. The original screenshots were visually inspected against the generated concept. Screenshot capture waits for data/map loading and disables unfinished CSS transitions.
 
 ## Container training verification
 
@@ -106,12 +110,12 @@ See [known limitations](LIMITATIONS.md) and the feature follow-ups below. The de
 
 ## Remaining features and follow-ups
 
-The eight screens and core PM2.5 forecasting flow are implemented, but this is not a claim that every enhancement in the original brief is implemented.
+The current five screens cover the core PM2.5 forecasting flow.
 
 - **Prediction uncertainty:** calibrated horizon-specific intervals and independent coverage evaluation remain unimplemented. The UI explains their omission, as allowed by the brief.
 - **Secondary outputs:** PM10 forecasts, a documented AQI/sub-index calculation and forecasting, and pollution severity classification are not implemented. The brief prioritizes reliable PM2.5 forecasts over these secondary targets.
 - **Geographic coverage:** worldwide search/current data work; forecasts are restricted to seven training cities. Extending forecast coverage requires additional collection, training and evaluation. Nairobi remains held out.
-- **Weather data exploration:** current weather is shown on City intelligence, but Data explorer does not yet expose weather-variable inventories, weather sample records or weather missingness alongside pollution data.
+- **Weather data exploration:** Cities shows current weather. The interface does not expose weather-variable inventories, weather sample records or weather missingness alongside pollution data.
 - **Explainability:** global permutation importance is implemented; SHAP and individual prediction explanations are not. SHAP was conditional in the brief.
 - **Forecast inputs:** weather-informed forecasting is not implemented. The pollution/calendar/geography model is an explicitly permitted initial approach; adding weather requires a valid historical availability strategy.
 - **Operation:** the public demo uses one API worker. Shared rate limiting, multi-worker scheduler coordination and production monitoring remain open.

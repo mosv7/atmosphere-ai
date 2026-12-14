@@ -2,7 +2,7 @@
 
 Global air-quality intelligence and 72-hour PM2.5 forecasting. A Next.js interface, FastAPI service, PostgreSQL data store and reproducible classical machine-learning pipeline built around real Open-Meteo / CAMS data.
 
-[Open the live demo](https://atmosphere-web-production-0d640aae.up.railway.app/) · [Open Forecast studio](https://atmosphere-web-production-0d640aae.up.railway.app/forecast)
+[Open the live demo](https://atmosphere-web-production-0d640aae.up.railway.app/) · [Open Forecast](https://atmosphere-web-production-0d640aae.up.railway.app/forecast)
 
 Environmental values are **model-derived estimates, not station measurements**. Atmosphere AI forecasts come from our own trained estimator. No synthetic environmental fallback is used.
 
@@ -51,20 +51,20 @@ The startup script uses a separate PostgreSQL cluster inside `.runtime` on port 
 
 An environmental science instructor can use Cairo to teach a complete forecasting exercise. Students follow the recent PM2.5 trend, inspect the next 72 hourly predictions, then check how the model performed against simple baselines.
 
-![Overview with a city map and the selected São Paulo estimate](docs/screenshots/Screenshot%202026-11-23%20141529.png)
+![Globe showing Cairo at night and its CAMS estimates](docs/screenshots/globe.png)
 
-![Forecast studio showing the selected city's predicted peak, average and hourly trend](docs/screenshots/Screenshot%202026-11-23%20141757.png)
+![Cairo forecast with the 72-hour chart, hourly predictions and model details](docs/screenshots/forecast.png)
+
+[View all five screens and mobile layouts](docs/USER_GUIDE.md#screen-gallery) · [Arabic walkthrough](deliverables/app-screenshots/Atmosphere-AI-Screen-Guide-AR.pdf) · [Screenshot PDF](deliverables/app-screenshots/Atmosphere-AI-Screenshots-Only.pdf)
 
 For the final demonstration, follow the [five-minute walkthrough and user guide](docs/USER_GUIDE.md). The [market readiness brief](docs/MARKET_READINESS.md) covers the proposed customer, competing tools, pilot economics and limitations.
 
 - Worldwide city search with country/region/timezone disambiguation.
-- Global overview and interactive MapLibre location explorer.
+- Interactive night globe with city selection, zoom and historical snapshots.
 - City pollutant/weather profiles and actual historical trends.
-- Forecast studio with 72 own-model hourly predictions, table, freshness, model version and coverage warnings.
+- Forecast with 72 model-generated hourly predictions, table, freshness, model version and coverage warnings.
 - Comparison of selected cities using real source data.
-- Model intelligence with actual classical-model leaderboard, evaluation and permutation importance.
-- Data explorer for coverage, missingness and actual records.
-- Operational status for database, source checks, ingestion, forecasts and scheduler.
+- Model performance with a classical-model leaderboard, evaluation and permutation importance.
 - Dark/light themes, responsive navigation and explicit loading/error/empty states.
 
 ## Executed ML result

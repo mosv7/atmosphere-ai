@@ -16,15 +16,15 @@ We check the weather before going outside. But what about the air we breathe? At
 
 A concentration alone leaves questions unanswered. When was it recorded? Is pollution rising? What might happen next? Residents and commuters need context for outdoor plans. Students and researchers need traceable data and models they can evaluate. Environmental analysts and educators need city comparisons. These are intended benefits that still need user feedback. We have not demonstrated reduced pollution exposure, and the platform does not provide medical advice or official health alerts.
 
-*Cue: point to the timestamp and historical trend in the mobile screenshot.*
+*Cue: point to the seven-day trend in the mobile screenshot.*
 
 ## 3. The user experience
 
 **1:00 – 1:45 | 45 seconds**
 
-This is an actual screenshot from the prototype. Users choose a city through search or the map, then inspect available pollutant readings, their source and timestamp. They can explore history and current weather, compare two to five cities, inspect dataset coverage or review model performance. Forecasts are available for seven training cities; worldwide city search does not mean worldwide forecasting. The interface supports mobile layouts and light and dark themes, and explains missing data. Acceptance means checking these complete journeys, including errors and retries, and gathering feedback about city selection, timestamps and the distinction between history and forecasts.
+This is an actual screenshot from the prototype. Users choose a city through search or the globe, then inspect available pollutant readings, their source and timestamp. They can explore history and current weather, compare two to five cities, or review model performance. Forecasts are available for seven training cities; worldwide city search does not mean worldwide forecasting. The interface supports mobile layouts and light and dark themes, and explains missing data. Acceptance means checking these complete journeys, including errors and retries, and gathering feedback about city selection, timestamps and the distinction between history and forecasts.
 
-*Cue: point to city selection, the map and source information.*
+*Cue: point to city selection, the globe and source information.*
 
 ## 4. The forecast target
 
