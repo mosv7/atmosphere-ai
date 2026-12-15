@@ -150,6 +150,15 @@ def test_forecasts_persist_and_cache_full_72_hours(client, db, monkeypatch):
     assert len(calls) == 1
     assert db.scalar(select(func.count()).select_from(ForecastRun)) == 1
     assert db.scalar(select(func.count()).select_from(ForecastValue)) == 72
+    hour = now.replace(minute=0, second=0, microsecond=0)
+    row = {"timestamp": hour, **dict.fromkeys(open_meteo.AQ_FIELDS.values(), 0)}
+    store_records(db, AirQualityObservation, "cairo", [row], open_meteo.SOURCE)
+    db.commit()
+    assert client.get("/api/forecast/72h").status_code == 409
+    store_records(db, AirQualityObservation, "cairo", [{**row, "pm25": 16.4}], open_meteo.SOURCE)
+    db.commit()
+    assert client.get("/api/forecast/72h").status_code == 200
+    assert len(calls) == 2
 
 
 @pytest.mark.asyncio
@@ -245,3 +254,20 @@ def test_map_snapshot_exact_cutoff_partial_missing_and_validation(client, db, mo
     assert degraded["cities"][0]["observation"]["pm25"] == 22
     assert "Source unavailable" in degraded["cities"][0]["warnings"]
     assert "error" in degraded["cities"][1]
+
+def test_current_repairs_recent_zero_cache(client, db, monkeypatch):
+    hour = datetime.now(UTC).replace(minute=0, second=0, microsecond=0)
+    rows = [{"timestamp": hour - timedelta(hours=i), **dict.fromkeys(open_meteo.AQ_FIELDS.values(), 0)} for i in range(168)]
+    store_records(db, AirQualityObservation, "cairo", rows, open_meteo.SOURCE)
+    db.commit()
+    previous = db.scalar(select(AirQualityObservation).order_by(AirQualityObservation.timestamp.desc()))
+
+    async def request(url, params):
+        fields = params["hourly"].split(",")
+        value = 16.4 if params.get("domains") == "cams_global" else 0
+        return {"hourly_units": dict.fromkeys(fields, "µg/m³"),
+                "hourly": {"time": [hour.isoformat()], **{key: [value] for key in fields}}}
+
+    monkeypatch.setattr(open_meteo, "request_json", request)
+    result = client.get("/api/air-quality/current?city_id=cairo")
+    assert result.json()["observation"]["pm25"] == previous.pm25 == 16.4

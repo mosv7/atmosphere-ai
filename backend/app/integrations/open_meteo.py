@@ -85,14 +85,36 @@ async def request_json(url, params):
         raise SourceUnavailable(f"Open-Meteo request failed: {error}") from error
 
 
+def suspect_zero_hour(row):
+    # Individual pollutants can legitimately be zero, including rounded trace values.
+    return all(row[field] == 0 for field in AQ_FIELDS.values())
+
+
 async def fetch_air_quality(city, start_date=None, end_date=None, days=7):
     params = {"latitude": city.latitude, "longitude": city.longitude, "hourly": ",".join(AQ_FIELDS), "timezone": "UTC"}
     if start_date is not None:
         params.update(start_date=str(start_date), end_date=str(end_date or date.today()))
     else:
         params.update(past_days=min(days, 92), forecast_days=1)
-    data = await request_json("https://air-quality-api.open-meteo.com/v1/air-quality", params)
-    return parse_source_hourly(data, AQ_FIELDS)
+    url = "https://air-quality-api.open-meteo.com/v1/air-quality"
+    rows = parse_source_hourly(await request_json(url, params), AQ_FIELDS)
+    if not any(suspect_zero_hour(row) for row in rows):
+        return rows
+
+    # Automatic domain selection can return six simultaneous zeros (e.g. Cairo).
+    # Use only the matching UTC hour from CAMS Global, never a nearby hour.
+    try:
+        data = await request_json(url, {**params, "domains": "cams_global"})
+        alternatives = {r["timestamp"]: r for r in parse_source_hourly(data, AQ_FIELDS)
+                        if any((r[key] or 0) > 0 for key in AQ_FIELDS.values())}
+    except SourceUnavailable:
+        alternatives = {}
+    for i, row in enumerate(rows):
+        if suspect_zero_hour(row):
+            rows[i] = alternatives.get(row["timestamp"]) or {
+                "timestamp": row["timestamp"], **dict.fromkeys(AQ_FIELDS.values())
+            }
+    return rows
 
 
 async def fetch_weather(city, start_date=None, end_date=None, days=7):

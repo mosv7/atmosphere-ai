@@ -28,3 +28,28 @@ async def test_upstream_schema_drift_is_source_unavailable(monkeypatch):
     monkeypatch.setattr(open_meteo, "request_json", request)
     with pytest.raises(open_meteo.SourceUnavailable):
         await open_meteo.fetch_air_quality(SimpleNamespace(latitude=30, longitude=31))
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("global_result", [18.5, 0, None])
+async def test_zero_hour_uses_only_matching_global_data(monkeypatch, global_result):
+    from types import SimpleNamespace
+    from app.integrations import open_meteo as meteo
+    calls = []
+
+    async def request(url, params):
+        calls.append(params)
+        times = ["2026-12-15T09:00", "2026-12-15T10:00"]
+        values = {key: [1, 0] for key in meteo.AQ_FIELDS}
+        values["pm2_5"][0] = 0
+        if params.get("domains") == "cams_global":
+            if global_result is None:
+                raise meteo.SourceUnavailable("offline")
+            times.reverse()
+            values = {key: [global_result, 99] for key in meteo.AQ_FIELDS}
+        return {"hourly_units": dict.fromkeys(values, "µg/m³"), "hourly": {"time": times, **values}}
+
+    monkeypatch.setattr(meteo, "request_json", request)
+    rows = await meteo.fetch_air_quality(SimpleNamespace(latitude=30, longitude=31))
+    assert calls[1] == {**calls[0], "domains": "cams_global"}
+    assert rows[0]["pm25"] == 0 and rows[0]["o3"] == 1
+    assert rows[1]["pm25"] == (global_result or None)

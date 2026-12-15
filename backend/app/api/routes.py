@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 from app.db.session import get_db
-from app.integrations.open_meteo import SOURCE, SOURCE_TYPE, SourceUnavailable, search_cities, source_status
+from app.integrations.open_meteo import AQ_FIELDS, SOURCE, SOURCE_TYPE, SourceUnavailable, search_cities, source_status, suspect_zero_hour
 from app.models import AirQualityObservation, City, ForecastRun, ForecastValue, IngestionJob, ModelRegistry, WeatherObservation
 from app.services.ingestion import ingest_city
 
@@ -32,7 +32,10 @@ def city_or_404(db, city_id):
 
 
 def observation_dict(row):
-    return {"timestamp": aware(row.timestamp), **{key: getattr(row, key) for key in ("pm25", "pm10", "no2", "o3", "so2", "co")}, "retrieved_at": aware(row.retrieved_at)}
+    values = {key: getattr(row, key) for key in AQ_FIELDS.values()}
+    if suspect_zero_hour(values):
+        values = dict.fromkeys(values)
+    return {"timestamp": aware(row.timestamp), **values, "retrieved_at": aware(row.retrieved_at)}
 
 
 async def refresh(db, city, days=7):
@@ -40,11 +43,15 @@ async def refresh(db, city, days=7):
         latest = db.scalar(select(AirQualityObservation).where(AirQualityObservation.city_id == city.id).order_by(AirQualityObservation.timestamp.desc()).limit(1))
         count = db.scalar(select(func.count()).select_from(AirQualityObservation).where(AirQualityObservation.city_id == city.id, AirQualityObservation.timestamp >= datetime.now(UTC) - timedelta(days=days)))
         now = datetime.now(UTC)
-        if latest and aware(latest.timestamp) == now.replace(minute=0, second=0, microsecond=0) and now - aware(latest.retrieved_at) < timedelta(minutes=30) and count >= days * 23:
+        if (latest and any(getattr(latest, field) for field in AQ_FIELDS.values())
+                and aware(latest.timestamp) == now.replace(minute=0, second=0, microsecond=0)
+                and now - aware(latest.retrieved_at) < timedelta(minutes=30) and count >= days * 23):
             return []
         try:
             start = (datetime.now(UTC) - timedelta(days=days)).date() if days > 92 else None
             result = await ingest_city(db, city, days=days, start_date=start, end_date=datetime.now(UTC).date() if start else None)
+            if latest:
+                db.expire(latest)
             return [result["warning"]] if result.get("warning") else []
         except SourceUnavailable as exc:
             if latest:
@@ -86,6 +93,8 @@ async def current(city_id: str = "cairo", db: Session = Depends(get_db)):
         raise HTTPException(404, "No current observations are available")
     weather = db.scalar(select(WeatherObservation).where(WeatherObservation.city_id == city.id, WeatherObservation.timestamp <= row.timestamp).order_by(WeatherObservation.timestamp.desc()).limit(1))
     age = (datetime.now(UTC) - aware(row.timestamp)).total_seconds() / 3600
+    if not any(getattr(row, field) for field in AQ_FIELDS.values()):
+        warnings.append("No reliable air-quality estimate is available for this hour.")
     if age > 6:
         warnings.append("Latest stored air quality is more than six hours old")
     return {"city": city_dict(city), "observation": observation_dict(row), "weather": {"timestamp": aware(weather.timestamp), "source": weather.source, "units": {"temperature": "°C", "humidity": "%", "wind_speed": "m/s", "wind_direction": "°", "precipitation": "mm", "pressure": "hPa"}, **{key: getattr(weather, key) for key in ("temperature", "humidity", "wind_speed", "wind_direction", "precipitation", "pressure")}} if weather else None, "source": row.source, "source_type": row.source_type, "retrieved_at": aware(row.retrieved_at), "age_hours": round(age, 2), "units": UNITS, "warnings": warnings}
@@ -109,7 +118,19 @@ async def make_forecast(city_id, db, force=False):
     active = db.scalar(select(ModelRegistry).where(ModelRegistry.active.is_(True)).order_by(ModelRegistry.training_date.desc()).limit(1))
     cached = db.scalar(select(ForecastRun).where(ForecastRun.city_id == city.id, ForecastRun.status == "completed").order_by(ForecastRun.issued_at.desc()).limit(1))
     now = datetime.now(UTC)
-    if not force and cached and active and cached.model_version == active.version and aware(cached.source_data_timestamp) == now.replace(minute=0, second=0, microsecond=0) and now - aware(cached.issued_at) < timedelta(hours=1):
+    # A same-hour correction invalidates predictions based on the previous inputs.
+    invalid_hour = db.scalar(select(AirQualityObservation.id).where(
+        AirQualityObservation.city_id == city.id,
+        AirQualityObservation.timestamp >= now.replace(minute=0, second=0, microsecond=0) - timedelta(hours=72),
+        *(getattr(AirQualityObservation, field) == 0 for field in AQ_FIELDS.values())).limit(1))
+    if invalid_hour is not None:
+        raise HTTPException(409, "Unverified all-zero air-quality data in forecast history. Retry after source refresh.")
+    last_refresh = db.scalar(select(func.max(AirQualityObservation.retrieved_at)).where(
+        AirQualityObservation.city_id == city.id, AirQualityObservation.timestamp >= now - timedelta(days=7)))
+    if (not force and cached and active and cached.model_version == active.version
+            and (not last_refresh or aware(last_refresh) <= aware(cached.issued_at))
+            and aware(cached.source_data_timestamp) == now.replace(minute=0, second=0, microsecond=0)
+            and now - aware(cached.issued_at) < timedelta(hours=1)):
         response = dict(cached.response_json)
         response["warnings"] = list(response.get("warnings", [])) + warnings
         return response
